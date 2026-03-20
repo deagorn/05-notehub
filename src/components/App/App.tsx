@@ -1,11 +1,6 @@
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { FetchNotesResponse } from "../../services/noteService";
-import { deleteNote, fetchNotes } from "../../services/noteService";
+import { fetchNotes } from "../../services/noteService";
 import css from "./App.module.css";
 import NoteList from "../NoteList/NoteList";
 import Pagination from "../Pagination/Pagination";
@@ -22,8 +17,6 @@ export default function App() {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
 
-  const queryClient = useQueryClient();
-
   const handleSearch = useDebouncedCallback((value: string) => {
     setSearchQuery(value);
     setPage(1);
@@ -33,13 +26,6 @@ export default function App() {
     queryKey: ["notes", page, searchQuery],
     queryFn: () => fetchNotes(searchQuery, page, 12),
     placeholderData: keepPreviousData,
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: deleteNote,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notes"] });
-    },
   });
 
   const notes = data?.notes ?? [];
@@ -61,9 +47,7 @@ export default function App() {
         </button>
       </header>
 
-      {notes.length > 0 && (
-        <NoteList notes={notes} onDelete={(id) => deleteMutation.mutate(id)} />
-      )}
+      {notes.length > 0 && <NoteList notes={notes} />}
 
       {isLoading && <Loader />}
       {isError && <ErrorMessage />}
